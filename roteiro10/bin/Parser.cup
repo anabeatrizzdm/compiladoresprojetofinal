@@ -1,0 +1,79 @@
+import java_cup.runtime.*;
+import erros.ListaErros;
+
+/* CODIGO ADICIONAL */
+parser code {:
+    //chamada pelo proprio PARSER quando encontra um erro
+    public void syntax_error(Symbol s){
+        this.defineErro(s.left, s.right);
+    }
+
+    public void defineErro(int linha, int coluna, String texto){
+        scanner.Scanner sc = (scanner.Scanner) this.getScanner();
+        sc.defineErro(linha, coluna, texto);
+    }
+
+    public void defineErro(int linha, int coluna){
+        scanner.Scanner sc = (scanner.Scanner) this.getScanner();
+        sc.defineErro(linha, coluna);
+    }
+
+    public void defineErro(String texto){
+        scanner.Scanner sc = (scanner.Scanner) this.getScanner();
+        sc.defineErro(texto);
+    }
+:};
+
+terminal MAIOR, MENOR, MAIORIGUAL, MENORIGUAL, IGUALIGUAL, DIF,  KW_IF;
+terminal PTVIRG, MAIS, MENOS, MULT, DIV,, KW_ELSE, ABREPAR, FECHAPAR, ABRECHAVE, FECHACHAVE;
+terminal Double NUMBER;
+
+non terminal Double expr_list, expr_ptv, expr, factor, term, condicao, if_, op_Relacional;
+non terminal else_;
+
+/* Usamos o especial error do JCup.
+   Funciona como o default do switch: captura qualquer erro nao previsto nas outras regras.
+   Aqui capturamos IF incompleto (sem parenteses, sem chaves, etc.) */
+if_ ::= KW_IF ABREPAR condicao FECHAPAR ABRECHAVE
+          {: System.out.print("if("); :}
+          expr_list FECHACHAVE
+          {: System.out.println("}"); :}
+          else_
+      | error
+          {: parser.defineErro("IF incompleto "); :}
+      ;
+
+else_ ::= KW_ELSE ABRECHAVE
+            {: System.out.print("else{"); :}
+            expr_list FECHACHAVE
+            {: System.out.println("}"); :}
+        | /*vazio*/ ;
+
+condicao ::= expr op_Relacional expr
+           | //| error {: parser.defineErro("condicao com erro"); :}
+           ;
+
+expr_list ::= expr_list expr_ptv | expr_ptv;
+
+/* Recuperacao: ao achar error, descarta ate o proximo PTVIRG e continua */
+expr_ptv ::= expr:e {: System.out.println("= " + e); :} PTVIRG
+           | error {: parser.defineErro("Expressao incompleta"); :} PTVIRG
+           ;
+
+expr ::= expr:e MAIS term:t  {: RESULT = e + t; :}
+       | expr:e MENOS term:t {: RESULT = e - t; :}
+       | MENOS term:t        {: RESULT = -t;    :}
+       | term:t              {: RESULT = t;     :}
+       ;
+
+term ::= factor:f MULT term:t {: RESULT = f * t; :}
+       | factor:f DIV term:t  {:
+           if(t == 0){ parser.defineErro(tleft, tright, "Divisao por zero."); }
+           RESULT = f/t; :}
+       | factor:f {: RESULT = f; :} ;
+
+factor ::= NUMBER:n {: RESULT = n; :}
+         | ABREPAR expr:e FECHAPAR {: RESULT = e; :}
+         ;
+
+op_Relacional ::= MAIOR | MENOR | MAIORIGUAL | MENORIGUAL | IGUALIGUAL | DIF ;

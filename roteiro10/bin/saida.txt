@@ -1,0 +1,2 @@
+Erros encontrados:
+linha:0, coluna:4, IF incompleto

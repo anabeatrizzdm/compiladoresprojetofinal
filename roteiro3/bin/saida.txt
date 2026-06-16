@@ -1,0 +1,14 @@
+=== Execucao Roteiro 3 - Declaracao de Variavel ===
+Entrada: entrada.txt
+
+[tipo: int]
+[Declaracao: x]
+[tipo: float]
+[Declaracao: y]
+[tipo: int]
+[Declaracao: a]
+[var adicional: b]
+[var adicional: c]
+[tipo: String]
+[Declaracao: nome]
+= 7.0

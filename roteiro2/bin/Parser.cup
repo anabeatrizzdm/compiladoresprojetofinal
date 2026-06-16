@@ -1,0 +1,32 @@
+import java_cup.runtime.*;
+
+terminal PTVIRG, MAIS, MENOS, MULT, DIV, MOD, ABRE_PARENT, FECHA_PARENT, KW_IF;
+terminal Double NUMBER;
+terminal String IDENT;
+
+non terminal expr_list, expr_ptv;
+non terminal Double expr, term, factor;
+
+expr_list ::= expr_list expr_ptv
+            | expr_ptv
+            ;
+
+expr_ptv  ::= expr:e {: System.out.println("= " + e); :} PTVIRG
+            ;
+
+expr ::= expr:e MAIS term:t  {: RESULT = e + t; :}
+       | expr:e MENOS term:t {: RESULT = e - t; :}
+       | MENOS term:t        {: RESULT = -t;    :}
+       | term:t              {: RESULT = t;     :}
+       ;
+
+term ::= factor:f MULT term:t {: RESULT = f * t; :}
+       | factor:f DIV term:t  {: RESULT = f / t; :}
+       | factor:f MOD term:t  {: RESULT = f % t; :}
+       | factor:f             {: RESULT = f;     :}
+       ;
+
+factor ::= NUMBER:n                           {: RESULT = n;  :}
+         | IDENT:id                           {: System.out.println("[IDENT: " + id + "]"); RESULT = 0.0; :}
+         | ABRE_PARENT expr:e FECHA_PARENT    {: RESULT = e;  :}
+         ;

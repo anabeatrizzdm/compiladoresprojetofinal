@@ -1,0 +1,9 @@
+program Calc
+int x;
+float y;
+int soma;
+{
+  x = 10;
+  y = 3 + 4 * 2;
+  soma = x + 5;
+}

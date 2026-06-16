@@ -1,0 +1,9 @@
+=== Execucao Roteiro 9 - Registro de Erros ===
+Entrada: entrada.txt
+
+[Atrib] x = 10.0
+
+=== LISTA DE ERROS (3) ===
+[SEMANTICO] Linha 0, Col 0: Atribuicao a variavel nao declarada: z
+[SEMANTICO] Linha 0, Col 0: Divisao por zero detectada
+[SEMANTICO] Linha 0, Col 0: Atribuicao a variavel nao declarada: w

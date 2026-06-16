@@ -1,0 +1,13 @@
+=== Execucao Roteiro 5 - Variavel Global (parser_code) ===
+Entrada: entrada.txt
+
+[Declarado: x = 0.0]
+[Declarado: y = 0.0]
+[Declarado: soma = 0.0]
+[SET] x = 10.0
+[Atrib resultado: 10.0]
+[Atrib resultado: 11.0]
+[Atrib resultado: 15.0]
+
+[Program Calc finalizado]
+Tabela de Simbolos: {x=10.0, y=11.0, soma=15.0}

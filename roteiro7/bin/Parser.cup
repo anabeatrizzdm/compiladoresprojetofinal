@@ -1,0 +1,99 @@
+import java_cup.runtime.*;
+
+parser code {:
+    boolean deveExecutarBloco = false;
+
+    public void syntax_error(Symbol s) {
+        this.defineErro(s.left, s.right);
+    }
+
+    public void defineErro(int linha, int coluna, String texto) {
+        scanner.Scanner sc = (scanner.Scanner) this.getScanner();
+        sc.defineErro(linha, coluna, texto);
+    }
+
+    public void defineErro(int linha, int coluna) {
+        scanner.Scanner sc = (scanner.Scanner) this.getScanner();
+        sc.defineErro(linha, coluna);
+    }
+
+    public void defineErro(String texto) {
+        scanner.Scanner sc = (scanner.Scanner) this.getScanner();
+        sc.defineErro(texto);
+    }
+:};
+
+terminal MAIOR, MENOR, MAIORIGUAL, MENORIGUAL, IGUALIGUAL, DIF, KW_IF;
+terminal PTVIRG, MAIS, MENOS, MULT, DIV, KW_ELSE, ABREPAR, FECHAPAR, ABRECHAVE, FECHACHAVE;
+terminal Double NUMBER;
+
+non terminal Double expr_list, expr_ptv, expr, factor, term, condicao;
+non terminal if_, else_, op_Relacional;
+
+if_ ::= {: System.out.print("if("); :}
+        KW_IF ABREPAR condicao FECHAPAR
+        ABRECHAVE {: System.out.println("){"); :}
+        expr_list
+        FECHACHAVE {: System.out.println("}"); :}
+        else_
+      ;
+
+else_ ::= {: // Estamos no bloco else, entao invertemos a logica
+              parser.deveExecutarBloco = !parser.deveExecutarBloco;
+              System.out.print("else{"); :}
+           KW_ELSE ABRECHAVE
+           expr_list
+           FECHACHAVE {: System.out.println("}"); :}
+         | /* vazio */
+         ;
+
+condicao ::= expr:e1 op_Relacional:op expr:e2
+               {:
+                 // op_Relacional agora e String retornada pelo scanner
+                 // (reusamos o mesmo terminal com valor String via yytext)
+                 boolean resultado = switch (op.toString()) {
+                     case "<"  -> e1 < e2;
+                     case "<=" -> e1 <= e2;
+                     case ">"  -> e1 > e2;
+                     case ">=" -> e1 >= e2;
+                     case "==" -> e1.equals(e2);
+                     case "!=" -> e1 != e2;
+                     default   -> false;
+                 };
+                 parser.deveExecutarBloco = resultado;
+                 System.out.print(resultado);
+               :}
+           ;
+
+op_Relacional ::= MAIOR      {: RESULT = ">"; :}
+                | MENOR      {: RESULT = "<"; :}
+                | MAIORIGUAL {: RESULT = ">="; :}
+                | MENORIGUAL {: RESULT = "<="; :}
+                | IGUALIGUAL {: RESULT = "=="; :}
+                | DIF        {: RESULT = "!="; :}
+                ;
+
+expr_list ::= expr_list expr_ptv | expr_ptv;
+
+expr_ptv ::= expr:e {:
+               if (parser.deveExecutarBloco) System.out.println("= " + e);
+             :} PTVIRG
+           | error {: parser.defineErro("Expressao incompleta"); :} PTVIRG
+           ;
+
+expr ::= expr:e MAIS term:t  {: RESULT = e + t; :}
+       | expr:e MENOS term:t {: RESULT = e - t; :}
+       | MENOS term:t        {: RESULT = -t;    :}
+       | term:t              {: RESULT = t;     :}
+       ;
+
+term ::= factor:f MULT term:t {: RESULT = f * t; :}
+       | factor:f DIV  term:t {:
+             if (t == 0) { parser.defineErro(tleft, tright, "Divisao por zero."); }
+             RESULT = f / t; :}
+       | factor:f {: RESULT = f; :}
+       ;
+
+factor ::= NUMBER:n {: RESULT = n; :}
+         | ABREPAR expr:e FECHAPAR {: RESULT = e; :}
+         ;

@@ -1,0 +1,84 @@
+import java_cup.runtime.*;
+
+/* CODIGO ADICIONAL */
+parser code {:
+    // chamada pelo proprio PARSER quando encontra um erro
+    public void syntax_error(Symbol s) {
+        this.defineErro(s.left, s.right);
+        // s.left retorna a linha  s.right retorna a coluna
+    }
+
+    // Forma de acessar o Analisador Lexico da classe Parser. E necessario o
+    // casting >>> (scanner.Scanner) this.getScanner() pois o scanner da classe
+    // Parser e o do pacote java_cup.runtime.Scanner, portanto, e obrigatorio
+    // fazer este casting aqui e toda vez que quisermos acessar o Yylex
+    public void defineErro(int linha, int coluna, String texto) {
+        scanner.Scanner sc = (scanner.Scanner) this.getScanner();
+        sc.defineErro(linha, coluna, texto);
+    }
+
+    // usado pelo metodo syntax_error()
+    public void defineErro(int linha, int coluna) {
+        scanner.Scanner sc = (scanner.Scanner) this.getScanner();
+        sc.defineErro(linha, coluna);
+    }
+
+    // usado para completar o texto daqueles erros adicionados pelo metodo syntax_error()
+    public void defineErro(String texto) {
+        scanner.Scanner sc = (scanner.Scanner) this.getScanner();
+        sc.defineErro(texto);
+    }
+:};
+
+terminal MAIOR, MENOR, MAIORIGUAL, MENORIGUAL, IGUALIGUAL, DIF, KW_IF;
+terminal PTVIRG, MAIS, MENOS, MULT, DIV, KW_ELSE, ABREPAR, FECHAPAR, ABRECHAVE, FECHACHAVE;
+terminal Double NUMBER;
+
+non terminal Double expr_list, expr_ptv, expr, factor, term, condicao, if_, op_Relacional;
+non terminal else_;
+
+if_ ::= {: System.out.print("if("); :}
+        KW_IF ABREPAR condicao FECHAPAR ABRECHAVE {: System.out.println("){"); :}
+        expr_list FECHACHAVE {: System.out.println("}"); :}
+        else_
+      | KW_IF condicao:c
+          {: parser.defineErro(cleft, cright, "IF sem parenteses "); :}
+          ABRECHAVE expr_list FECHACHAVE else_
+      ;
+
+else_ ::= {: System.out.println("else("); :} KW_ELSE ABRECHAVE
+              expr_list FECHACHAVE {: System.out.println("}"); :}
+        | /* vazio */ ;
+
+condicao ::= expr op_Relacional expr
+           | /* erro */
+             {: parser.defineErro("condicao com erro"); :}
+           ;
+
+expr_list ::= expr_list expr_ptv | expr_ptv;
+
+expr_ptv ::= expr:e {: System.out.println("= " + e); :} PTVIRG
+           | error {: parser.defineErro("Expressao incompleta"); :}
+             PTVIRG // se colocar ele tentara se recuperar qdo achar um PTVIRG
+           ;
+
+expr ::= expr:e MAIS term:t  {: RESULT = e + t; :}
+       | expr:e MENOS term:t {: RESULT = e - t; :}
+       | MENOS term:t        {: RESULT = -t;    :}
+       | term:t              {: RESULT = t;     :}
+       ;
+
+term ::= factor:f MULT term:t  {: RESULT = f * t; :}
+       | factor:f DIV  term:t  {:
+             if (t == 0) { parser.defineErro(tleft, tright, "Divisao por zero."); }
+             RESULT = f / t; :}
+       | factor:f {: RESULT = f; :}
+       ;
+
+factor ::= NUMBER:n {: RESULT = n; :}
+         | ABREPAR expr:e FECHAPAR {: RESULT = e; :}
+         ;
+
+op_Relacional ::= MAIOR | MENOR | MAIORIGUAL | MENORIGUAL | IGUALIGUAL | DIF
+                | error {: parser.defineErro("Operador relacional desconhecido"); :}
+                ;

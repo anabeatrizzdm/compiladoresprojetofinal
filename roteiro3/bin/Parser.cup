@@ -1,0 +1,54 @@
+import java_cup.runtime.*;
+
+terminal PTVIRG, VIRG, MAIS, MENOS, MULT, DIV, MOD;
+terminal ABRE_PARENT, FECHA_PARENT, ABRE_COLCH, FECHA_COLCH;
+terminal KW_INT, KW_FLOAT, KW_STRING, KW_IF;
+terminal Double NUMBER;
+terminal String IDENT;
+
+non terminal expr_list, expr_ptv;
+non terminal Double expr, term, factor;
+non terminal type, varDecl, varDecl_op, varDecl_aux;
+
+varDecl_aux ::= varDecl_aux varDecl {: System.out.println("[varDecl_aux recursivo]"); :}
+              | /* vazio */
+              ;
+
+varDecl ::= type IDENT:id varDecl_op PTVIRG
+              {: System.out.println("[Declaracao: " + id + "]"); :}
+          ;
+
+varDecl_op ::= varDecl_op VIRG IDENT:id
+                 {: System.out.println("[var adicional: " + id + "]"); :}
+             | /* vazio */
+             ;
+
+type ::= KW_INT    {: System.out.println("[tipo: int]");    :}
+       | KW_FLOAT  {: System.out.println("[tipo: float]");  :}
+       | KW_STRING {: System.out.println("[tipo: String]"); :}
+       | IDENT:id  {: System.out.println("[tipo: " + id + "]"); :}
+       ;
+
+expr_list ::= expr_list expr_ptv
+            | expr_ptv
+            ;
+
+expr_ptv  ::= expr:e {: System.out.println("= " + e); :} PTVIRG
+            ;
+
+expr ::= expr:e MAIS term:t  {: RESULT = e + t; :}
+       | expr:e MENOS term:t {: RESULT = e - t; :}
+       | MENOS term:t        {: RESULT = -t;    :}
+       | term:t              {: RESULT = t;     :}
+       ;
+
+term ::= factor:f MULT term:t {: RESULT = f * t; :}
+       | factor:f DIV term:t  {: RESULT = f / t; :}
+       | factor:f MOD term:t  {: RESULT = f % t; :}
+       | factor:f             {: RESULT = f;     :}
+       ;
+
+factor ::= NUMBER:n                        {: RESULT = n;  :}
+         | IDENT:id                        {: RESULT = 0.0; :}
+         | ABRE_PARENT expr:e FECHA_PARENT {: RESULT = e;  :}
+         ;

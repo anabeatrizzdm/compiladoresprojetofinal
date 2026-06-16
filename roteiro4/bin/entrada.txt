@@ -1,0 +1,8 @@
+program Teste
+int x;
+float y;
+{
+  x = 10;
+  y = 3 + 4 * 2;
+  x = x + 1;
+}

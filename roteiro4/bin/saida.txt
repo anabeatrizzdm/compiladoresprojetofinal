@@ -1,0 +1,9 @@
+=== Execucao Roteiro 4 - Atribuicao ===
+Entrada: entrada.txt
+
+[Decl: x]
+[Decl: y]
+[Atrib: var = 10.0]
+[Atrib: var = 11.0]
+[Atrib: var = 11.0]
+[Program: Teste compilado com sucesso]

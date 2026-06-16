@@ -1,0 +1,16 @@
+=== Execucao Roteiro 2 - IDENT e Designator ===
+Entrada: entrada.txt
+
+3 + 4;
+= 7.0
+x + 2;
+[IDENT: x]
+= 2.0
+a * b;
+[IDENT: a]
+[IDENT: b]
+= 0.0
+varA + varB * 3;
+[IDENT: varA]
+[IDENT: varB]
+= 0.0
